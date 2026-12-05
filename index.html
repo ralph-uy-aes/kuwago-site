@@ -40,7 +40,7 @@ section{padding:clamp(3.5rem,8vw,6rem) 0}
 
 /* header */
 /* LOGO PLACEHOLDER style: keep this rule when you swap in your real logo */
-.logo-slot{display:block;height:48px;width:auto;max-width:100%;margin-bottom:.4rem}
+.logo-slot{display:block;height:40px;width:auto;max-width:100%;margin-bottom:.4rem;background:#F4F1E8;padding:6px 12px;border-radius:12px;box-sizing:content-box}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--night);color:#F4F6F9}
 .bar{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:1rem}
 .logo{display:flex;flex-direction:column;text-decoration:none;color:#F4F6F9;line-height:1.1}
@@ -137,8 +137,8 @@ footer.site a{color:#E7ECF3}
 
 <header>
   <div class="wrap bar">
-    <!-- LOGO: upload a file named kuwago-logo.png (light/white logo, transparent background) next to index.html. If the file is missing, a yellow "YOUR LOGO HERE" box shows instead. -->
-    <a class="logo" href="#top" aria-label="Kuwago home"><img class="logo-slot" src="kuwago-logo.png" alt="Kuwago logo" height="48"></a>
+    <!-- LOGO: uses kuwago-logo.png next to index.html, shown on a light badge so a navy logo stays visible. If the file is missing, a yellow "YOUR LOGO HERE" box shows instead. -->
+    <a class="logo" href="#top" aria-label="Kuwago home"><img class="logo-slot" src="kuwago-logo.png" alt="Kuwago logo" height="40"><small>Cybersecurity for kupuna and ohana</small></a>
     <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <ul>
@@ -258,7 +258,7 @@ footer.site a{color:#E7ECF3}
 <footer class="site">
   <div class="wrap">
     <div><!-- LOGO (footer): uses the same kuwago-logo.png file -->
-      <img class="logo-slot" src="kuwago-logo.png" alt="Kuwago logo" height="48"><p>Cybersecurity for kupuna and ohana.</p></div>
+      <img class="logo-slot" src="kuwago-logo.png" alt="Kuwago logo" height="40"><p>Cybersecurity for kupuna and ohana.</p></div>
     <div>
       <h4>Explore</h4>
       <ul>
