@@ -247,8 +247,9 @@ footer.site a{color:#E7ECF3}
             </select>
           </label>
           <label>Anything else I should know?<textarea name="msg"></textarea></label>
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
           <div><button class="btn" type="submit">Send my request</button></div>
-          <p class="note" id="status">Your email app will open with your message ready to send.</p>
+          <p class="note" id="status" role="status">Your message goes straight to me. Please don’t include passwords or private account details.</p>
         </form>
       </div>
     </div>
@@ -290,9 +291,19 @@ footer.site a{color:#E7ECF3}
   });
   document.getElementById('qform').addEventListener('submit',function(e){
     e.preventDefault();
-    var f=e.target,body='Name: '+f.name.value+'\nContact: '+f.contact.value+'\nHelp with: '+f.topic.value+'\n\n'+f.msg.value;
-    location.href='mailto:hello@kuwagohi.com?subject='+encodeURIComponent('Quote request from '+f.name.value)+'&body='+encodeURIComponent(body);
-    document.getElementById('status').textContent='Thank you. If your email app didn’t open, write to hello@kuwagohi.com.';
+    var f=e.target,st=document.getElementById('status'),b=f.querySelector('button[type=submit]');
+    /* FORM KEY: Web3Forms public access key (safe to be public; sends form messages to hello@kuwagohi.com) */
+    var KEY='9d7c766e-d489-4edf-ac4e-9915c4033bd0';
+    if(f.botcheck.checked){return;}
+    b.disabled=true;st.textContent='Sending…';
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:'Kuwago quote request from '+f.name.value,from_name:'Kuwago website',name:f.name.value,contact:f.contact.value,help_with:f.topic.value,message:f.msg.value})})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.success){f.reset();st.textContent='Message sent. Thank you! I’ll get back to you soon.';}
+        else{throw new Error('fail');}
+      })
+      .catch(function(){st.textContent='Sorry, that didn’t go through. Please email hello@kuwagohi.com instead.';})
+      .then(function(){b.disabled=false;});
   });
 
   /* owl eyes follow the pointer */
