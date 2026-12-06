@@ -14,6 +14,7 @@
   --night:#17233B;--dusk:#26385C;--moon:#F0C96B;--moon-soft:#F7E7B8;
   --bg:#F1F4F2;--bg2:#E3EBE7;--ink:#1D2638;--muted:#4E5A6B;--line:#C3D0CA;--link:#2F6B5D;--sage:#5E8C7E;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --err:#B3261E;
   /* DESIGN FIX 2 (spacing): one spacing scale used for gaps and section margins */
   --s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:3rem;--s5:4rem;
   --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -23,9 +24,9 @@
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#111A2B;--bg2:#17233B;--ink:#E8EDF3;--muted:#A9B5C4;--line:#2B3A55;--link:#8DC4B3;}
+  :root:not([data-theme="light"]){--err:#FF9A90;--bg:#111A2B;--bg2:#17233B;--ink:#E8EDF3;--muted:#A9B5C4;--line:#2B3A55;--link:#8DC4B3;}
 }
-:root[data-theme="dark"]{--bg:#111A2B;--bg2:#17233B;--ink:#E8EDF3;--muted:#A9B5C4;--line:#2B3A55;--link:#8DC4B3;}
+:root[data-theme="dark"]{--err:#FF9A90;--bg:#111A2B;--bg2:#17233B;--ink:#E8EDF3;--muted:#A9B5C4;--line:#2B3A55;--link:#8DC4B3;}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.65 var(--sans);-webkit-text-size-adjust:100%}
@@ -41,7 +42,10 @@ section{padding:clamp(3.5rem,8vw,6rem) 0}
 
 /* header */
 /* LOGO PLACEHOLDER style: keep this rule when you swap in your real logo */
-.logo-slot{display:block;height:40px;width:auto;max-width:100%;margin-bottom:.4rem;background:#F4F1E8;padding:6px 12px;border-radius:12px;box-sizing:content-box}
+.logo-slot{display:block;height:56px;width:auto;max-width:100%;object-fit:contain;align-self:flex-start;margin-bottom:.4rem}
+.logo .logo-slot{margin-bottom:0}
+footer.site .logo-slot{height:48px}
+@media (max-width:820px){.logo-slot{height:44px}}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--night);color:#F4F6F9}
 .bar{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:1rem}
 .logo{display:flex;flex-direction:column;text-decoration:none;color:#F4F6F9;line-height:1.1}
@@ -90,7 +94,7 @@ nav li:last-child a:hover{background:var(--moon-soft)}
 
 /* testimonials */
 .kind{background:var(--bg2)}
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s3)}
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3);margin-top:var(--s3)}
 blockquote{margin:0;padding-top:1rem;border-top:2px solid var(--sage)}
 blockquote p{font:400 1.25rem/1.5 var(--serif)}
 blockquote footer{font-size:.95rem;color:var(--muted)}
@@ -110,6 +114,10 @@ textarea{min-height:110px;resize:vertical}
 .note{font-size:.95rem;color:var(--muted);margin:0}
 @media (max-width:820px){.svc{grid-template-columns:1fr}#quote{padding:1.4rem}}
 
+/* FORM: red warning labels */
+.err{color:var(--err);font-weight:600;font-size:.95rem}
+.err:empty{display:none}
+input[aria-invalid="true"]{border-color:var(--err)}
 /* scam game */
 [hidden]{display:none!important}
 .scam{border-top:1px solid var(--line)}
@@ -138,8 +146,8 @@ footer.site a{color:#E7ECF3}
 
 <header>
   <div class="wrap bar">
-    <!-- LOGO: uses kuwago-logo.png next to index.html, shown on a light badge so a navy logo stays visible. If the file is missing, a yellow "YOUR LOGO HERE" box shows instead. -->
-    <a class="logo" href="#top" aria-label="Kuwago home"><img class="logo-slot" src="kuwago-logo.PNG" alt="Kuwago logo" height="40"><small>Cybersecurity for kupuna and ohana</small></a>
+    <!-- LOGO: uses kuwago-logo.png (transparent PNG) next to index.html. If the file is missing, a yellow "YOUR LOGO HERE" box shows instead. -->
+    <a class="logo" href="#top" aria-label="Kuwago home"><img class="logo-slot" src="kuwago-logo.png" alt="Kuwago: cybersecurity for kupuna and ohana" height="56"></a>
     <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <ul>
@@ -214,7 +222,7 @@ footer.site a{color:#E7ECF3}
       <h2>Kind words</h2>
       <div class="quotes">
         <blockquote><p>“I always thought I was under the radar, but when he explained how I could be affected by breaches, I felt exposed.”</p><footer>Kupuna client, Windward Oahu</footer></blockquote>
-        <blockquote><p>“It's hard to keep track of all my passwords, but Ralph taught me how I could use a password manager to make things simpler and more secure!”</p><footer>Anonymous client, Kaneohe</footer></blockquote>
+        <blockquote><p>“It’s hard to keep track of all my passwords, but Ralph taught me how I could use a password manager to make things simpler and more secure!”</p><footer>Anonymous client, Kaneohe</footer></blockquote>
       </div>
     </div>
   </section>
@@ -228,15 +236,19 @@ footer.site a{color:#E7ECF3}
         <li><h3>Passwords and sign-in help</h3><p>We set up a password manager and two-step sign-in together, at your pace, so it feels easy.</p></li>
         <li><h3>Wi-Fi and backups</h3><p>Make your home network safer and back up your photos and files so nothing precious gets lost.</p></li>
         <li><h3>Talk story sessions</h3><p>Small, relaxed group sessions for senior communities, churches, and clubs on scams, fake videos, and staying safe online.</p></li>
+        <li><h3>Monthly support</h3><p>A friendly monthly check-in for ongoing peace of mind: new scam alerts, a quick look at your accounts and devices, and someone to call when something seems off.</p></li>
+        <li><h3>And a lot more!</h3><p>Not sure what you need? Tell me what’s on your mind, and we’ll figure out the right help together.</p></li>
       </ul>
 
       <div id="quote">
         <h3>Ask for a quote</h3>
         <p>Tell me a little about what you need. There’s no pressure and no obligation.</p>
-        <form id="qform">
-          <label>Your name<input name="name" autocomplete="name" required></label>
-          <label>Email<input name="email" type="email" autocomplete="email" required></label>
-          <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
+        <form id="qform" novalidate>
+          <label>Your name<input name="name" autocomplete="name" maxlength="40" required><span class="err" id="e-name" role="alert"></span></label>
+          <p class="note">Add an email, a phone number, or both. I just need one way to reach you.</p>
+          <label>Email<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="name@example.com"><span class="err" id="e-email" role="alert"></span></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(808) 555-1234"><span class="err" id="e-phone" role="alert"></span></label>
+          <span class="err" id="e-contact" role="alert"></span>
           <label>What would you like help with?
             <select name="topic">
               <option>Security Checkup</option>
@@ -246,7 +258,7 @@ footer.site a{color:#E7ECF3}
               <option>I’m not sure yet</option>
             </select>
           </label>
-          <label>Anything else I should know?<textarea name="msg"></textarea></label>
+          <label>Anything else I should know?<textarea name="msg" maxlength="1000"></textarea></label>
           <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
           <div class="h-captcha" data-captcha="true"></div>
           <div><button class="btn" type="submit">Send my request</button></div>
@@ -260,7 +272,7 @@ footer.site a{color:#E7ECF3}
 <footer class="site">
   <div class="wrap">
     <div><!-- LOGO (footer): uses the same kuwago-logo.png file -->
-      <img class="logo-slot" src="kuwago-logo.PNG" alt="Kuwago logo" height="40"><p>Cybersecurity for kupuna and ohana.</p></div>
+      <img class="logo-slot" src="kuwago-logo.png" alt="Kuwago logo" height="40"><p>Cybersecurity for kupuna and ohana.</p></div>
     <div>
       <h4>Explore</h4>
       <ul>
@@ -291,6 +303,48 @@ footer.site a{color:#E7ECF3}
     if(e.target.tagName==='A'){nav.classList.remove('open');btn.setAttribute('aria-expanded','false');}
   });
   var T0=Date.now();
+  /* FORM CHECKS: name, email, and phone rules with red warning labels */
+  function setErr(id,input,msg){
+    document.getElementById(id).textContent=msg||'';
+    if(input){input.setAttribute('aria-invalid',msg?'true':'false');}
+  }
+  function chkName(f){
+    var n=f.name.value.trim(),m='';
+    if(!n){m='Please enter your name.';}
+    else if(n.length>40){m='Please keep your name to 40 characters or fewer.';}
+    else if(!/^[\p{L}\p{M}][\p{L}\p{M}\s'’ʻ-]*$/u.test(n)||(n.match(/\p{L}/gu)||[]).length<2){m='Names can only use letters, spaces, hyphens, and apostrophes.';}
+    setErr('e-name',f.name,m);return !m;
+  }
+  function chkEmail(f){
+    var e=f.email.value.trim(),m='';
+    if(e){
+      if(e.indexOf('@')<0){m='That email is missing the @ symbol.';}
+      else if(e.length>254||!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(e)){m='Please enter a full email address, like name@example.com.';}
+    }
+    setErr('e-email',f.email,m);return !m;
+  }
+  function chkPhone(f){
+    var p=f.phone.value.trim(),m='';
+    if(p){
+      if(!/^[+\d\s().-]+$/.test(p)){m='Phone numbers can only use digits, spaces, and ( ) - .';}
+      else{
+        var d=p.replace(/\D/g,'');
+        if(d.length===11&&d.charAt(0)==='1'){d=d.slice(1);}
+        if(!/^[2-9]\d{2}[2-9]\d{6}$/.test(d)){m='Please enter a 10-digit phone number, like (808) 555-1234.';}
+      }
+    }
+    setErr('e-phone',f.phone,m);return !m;
+  }
+  function chkContact(f){
+    var m=(!f.email.value.trim()&&!f.phone.value.trim())?'Please add an email, a phone number, or both so I can reach you.':'';
+    setErr('e-contact',null,m);return !m;
+  }
+  function chkAll(f){var a=chkName(f),b=chkEmail(f),c=chkPhone(f),d=chkContact(f);return a&&b&&c&&d;}
+  var qf=document.getElementById('qform');
+  qf.name.addEventListener('blur',function(){chkName(qf);});
+  qf.email.addEventListener('blur',function(){chkEmail(qf);});
+  qf.phone.addEventListener('blur',function(){chkPhone(qf);});
+  ['email','phone'].forEach(function(n){qf[n].addEventListener('input',function(){if(qf.email.value.trim()||qf.phone.value.trim()){setErr('e-contact',null,'');}});});
   /* SPAM FIX: checks that an email domain can really receive mail (fails open if the lookup is unavailable) */
   function mx(d){
     var q=function(t){return fetch('https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(d)+'&type='+t,{headers:{accept:'application/dns-json'}}).then(function(r){return r.json();});};
@@ -304,6 +358,7 @@ footer.site a{color:#E7ECF3}
     var f=e.target,st=document.getElementById('status'),b=f.querySelector('button[type=submit]');
     /* FORM KEY: Web3Forms public access key (safe to be public; sends form messages to hello@kuwagohi.com) */
     var KEY='9d7c766e-d489-4edf-ac4e-9915c4033bd0';
+    if(!chkAll(f)){var bad=f.querySelector('[aria-invalid="true"]')||f.email;bad.focus();st.textContent='';return;}
     if(f.botcheck.checked){return;}
     /* SPAM FIX 1: time trap and a simple per-browser limit (1 per minute, 3 per day) */
     var now=Date.now(),log=[];
@@ -314,13 +369,16 @@ footer.site a{color:#E7ECF3}
     if(!cap||!cap.value){st.textContent='Please tick the “I am human” box first.';return;}
     b.disabled=true;st.textContent='Checking your email…';
     /* SPAM FIX 2: block throwaway email domains and domains that cannot receive email */
-    var dom=f.email.value.split('@').pop().toLowerCase();
+    var em=f.email.value.trim(),dom=em.split('@').pop().toLowerCase();
     var BAD=['mailinator.com','guerrillamail.com','10minutemail.com','tempmail.com','temp-mail.org','yopmail.com','trashmail.com','sharklasers.com','getnada.com','maildrop.cc','dispostable.com','throwawaymail.com'];
-    var ok=BAD.indexOf(dom)<0?mx(dom):Promise.resolve(false);
+    var ok=!em?Promise.resolve(true):(BAD.indexOf(dom)<0?mx(dom):Promise.resolve(false));
     ok.then(function(good){
       if(!good){throw new Error('email');}
       st.textContent='Sending…';
-      return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:'Kuwago quote request from '+f.name.value,from_name:'Kuwago website',name:f.name.value,email:f.email.value,phone:f.phone.value,help_with:f.topic.value,message:f.msg.value,'h-captcha-response':cap.value})});
+      var data={access_key:KEY,subject:'Kuwago quote request from '+f.name.value.trim(),from_name:'Kuwago website',name:f.name.value.trim(),help_with:f.topic.value,message:f.msg.value,'h-captcha-response':cap.value};
+      if(em){data.email=em;}
+      if(f.phone.value.trim()){data.phone=f.phone.value.trim();}
+      return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
     })
       .then(function(r){return r.json();})
       .then(function(d){
