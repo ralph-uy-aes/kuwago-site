@@ -6,6 +6,7 @@
 <title>Kuwago – Cybersecurity for Kupuna and Ohana</title>
 <meta name="description" content="Patient, plain-language cybersecurity help for kupuna and their ohana on Oahu.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦉</text></svg>">
+<script src="https://web3forms.com/client/script.js" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -179,7 +180,7 @@ footer.site a{color:#E7ECF3}
   <section class="story" id="story">
     <div class="wrap">
       <div>
-        <h2>Why an owl?</h2>
+        <h2>Why Kuwago?</h2>
         <p>Kuwago is the Filipino word for owl. Owls stay awake and keep watch while everyone else rests. That is the kind of help I want to give: steady, watchful, and never in a hurry.</p>
         <p>I started Kuwago after talking story with an older colleague about how fast technology moves and how easily kupuna get left behind. Scams, fake calls, and fake videos are getting harder to spot, and nobody should face them alone.</p>
         <p>I’m Ralph. I work in IT and cybersecurity here on Oahu, and I’m building Kuwago to be the person I’d want my own family to call.</p>
@@ -212,11 +213,9 @@ footer.site a{color:#E7ECF3}
     <div class="wrap">
       <h2>Kind words</h2>
       <div class="quotes">
-        <blockquote><p>“He explained everything slowly and never made me feel silly for asking. I finally understand my passwords.”</p><footer>Kupuna client, Windward Oahu</footer></blockquote>
-        <blockquote><p>“We feel much safer now, and he taught my husband and me how to spot the fake texts.”</p><footer>Couple, Honolulu</footer></blockquote>
-        <blockquote><p>“Our church group loved the talk story session. We left with a plan, not a headache.”</p><footer>Senior group organizer, West Oahu</footer></blockquote>
+        <blockquote><p>“I always thought I was under the radar, but when he explained how I could be affected by breaches, I felt exposed.”</p><footer>Kupuna client, Windward Oahu</footer></blockquote>
+        <blockquote><p>“It's hard to keep track of all my passwords, but Ralph taught me how I could use a password manager to make things simpler and more secure!”</p><footer>Anonymous client, Kaneohe</footer></blockquote>
       </div>
-      <p class="sample">These are sample quotes. Replace them with real words from real clients before launch.</p>
     </div>
   </section>
 
@@ -236,7 +235,8 @@ footer.site a{color:#E7ECF3}
         <p>Tell me a little about what you need. There’s no pressure and no obligation.</p>
         <form id="qform">
           <label>Your name<input name="name" autocomplete="name" required></label>
-          <label>Email or phone<input name="contact" autocomplete="email" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
           <label>What would you like help with?
             <select name="topic">
               <option>Security Checkup</option>
@@ -248,6 +248,7 @@ footer.site a{color:#E7ECF3}
           </label>
           <label>Anything else I should know?<textarea name="msg"></textarea></label>
           <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+          <div class="h-captcha" data-captcha="true"></div>
           <div><button class="btn" type="submit">Send my request</button></div>
           <p class="note" id="status" role="status">Your message goes straight to me. Please don’t include passwords or private account details.</p>
         </form>
@@ -289,20 +290,44 @@ footer.site a{color:#E7ECF3}
   nav.addEventListener('click',function(e){
     if(e.target.tagName==='A'){nav.classList.remove('open');btn.setAttribute('aria-expanded','false');}
   });
+  var T0=Date.now();
+  /* SPAM FIX: checks that an email domain can really receive mail (fails open if the lookup is unavailable) */
+  function mx(d){
+    var q=function(t){return fetch('https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(d)+'&type='+t,{headers:{accept:'application/dns-json'}}).then(function(r){return r.json();});};
+    return q('MX').then(function(j){
+      if(j.Answer&&j.Answer.length){return true;}
+      return q('A').then(function(a){return !!(a.Answer&&a.Answer.length);});
+    }).catch(function(){return true;});
+  }
   document.getElementById('qform').addEventListener('submit',function(e){
     e.preventDefault();
     var f=e.target,st=document.getElementById('status'),b=f.querySelector('button[type=submit]');
     /* FORM KEY: Web3Forms public access key (safe to be public; sends form messages to hello@kuwagohi.com) */
     var KEY='9d7c766e-d489-4edf-ac4e-9915c4033bd0';
     if(f.botcheck.checked){return;}
-    b.disabled=true;st.textContent='Sending…';
-    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:'Kuwago quote request from '+f.name.value,from_name:'Kuwago website',name:f.name.value,contact:f.contact.value,help_with:f.topic.value,message:f.msg.value})})
+    /* SPAM FIX 1: time trap and a simple per-browser limit (1 per minute, 3 per day) */
+    var now=Date.now(),log=[];
+    try{log=JSON.parse(localStorage.getItem('kw_sent')||'[]').filter(function(t){return now-t<864e5;});}catch(x){}
+    if(now-T0<4000){st.textContent='Please take a moment to fill out the form, then try again.';return;}
+    if(log.length>=3||(log.length&&now-log[log.length-1]<6e4)){st.textContent='Thanks! I already have your message. Please wait a bit before sending another.';return;}
+    var cap=f.querySelector('[name="h-captcha-response"]');
+    if(!cap||!cap.value){st.textContent='Please tick the “I am human” box first.';return;}
+    b.disabled=true;st.textContent='Checking your email…';
+    /* SPAM FIX 2: block throwaway email domains and domains that cannot receive email */
+    var dom=f.email.value.split('@').pop().toLowerCase();
+    var BAD=['mailinator.com','guerrillamail.com','10minutemail.com','tempmail.com','temp-mail.org','yopmail.com','trashmail.com','sharklasers.com','getnada.com','maildrop.cc','dispostable.com','throwawaymail.com'];
+    var ok=BAD.indexOf(dom)<0?mx(dom):Promise.resolve(false);
+    ok.then(function(good){
+      if(!good){throw new Error('email');}
+      st.textContent='Sending…';
+      return fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:'Kuwago quote request from '+f.name.value,from_name:'Kuwago website',name:f.name.value,email:f.email.value,phone:f.phone.value,help_with:f.topic.value,message:f.msg.value,'h-captcha-response':cap.value})});
+    })
       .then(function(r){return r.json();})
       .then(function(d){
-        if(d.success){f.reset();st.textContent='Message sent. Thank you! I’ll get back to you soon.';}
+        if(d.success){log.push(now);try{localStorage.setItem('kw_sent',JSON.stringify(log));}catch(x){}f.reset();if(window.hcaptcha){hcaptcha.reset();}st.textContent='Message sent. Thank you! I’ll get back to you soon.';}
         else{throw new Error('fail');}
       })
-      .catch(function(){st.textContent='Sorry, that didn’t go through. Please email hello@kuwagohi.com instead.';})
+      .catch(function(err){st.textContent=(err&&err.message==='email')?'That email address doesn’t look right. Please check it and try again.':'Sorry, that didn’t go through. Please email hello@kuwagohi.com instead.';})
       .then(function(){b.disabled=false;});
   });
 
